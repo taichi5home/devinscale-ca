@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ImpactLadder } from './ImpactLadder';
 import { allPairs, departments, useCases, waves, type Metrics, type UseCaseId } from './data';
-import { acuJpy, fmtNum, fmtPct, fmtYen, metricsFor, pairMonthly, presetKeys, totals, ucById, type Overrides, type Settings } from './calc';
+import { acuJpy, fmtNum, fmtPct, fmtYen, metricsFor, pairMonthly, planLabel, presetKeys, totals, ucById, type Overrides, type Settings } from './calc';
 
 interface Props {
   active: Set<string>;
@@ -35,7 +35,7 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides 
       <div className="view-head">
         <div>
           <h2>投資対効果：3部署の効果から全社展開を試算する</h2>
-          <p className="lead">Devin費用 ＝ ACU × ${settings.acuPriceUsd.toFixed(2)} × {fmtNum(settings.usdJpy)}円（{fmtNum(unitJpy)}円/ACU）。単価は右上の「前提条件・料金」で変更できます。</p>
+          <p className="lead">現状〜STEP {settings.enterpriseStep - 1}はTeamsプラン（部署ごとに月${settings.teamsMonthlyUsd}〜、利用分はクレジット）、STEP {settings.enterpriseStep}からEnterprise契約（最低 年{fmtYen(settings.enterpriseMinYearJpy)}、超過分は従量）。利用量 ＝ ACU × {fmtNum(unitJpy)}円。前提は右上の「前提条件・料金」で変更できます。</p>
         </div>
       </div>
 
@@ -44,13 +44,13 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides 
           <h3><span className="sec-n">1</span>導入済み3部署の効果</h3>
           <div className="mini-kpis">
             <span>年間効果 <b>{fmtYen(current.effectJpy * 12)}</b></span>
-            <span>年間費用 <b>{fmtYen(current.costJpy === null ? null : current.costJpy * 12)}</b></span>
+            <span>{planLabel(current.plan)}の年間費用 <b>{fmtYen(current.costJpy === null ? null : current.costJpy * 12)}</b></span>
             <span>ROI <b className="pos">{fmtPct(current.roi)}</b></span>
           </div>
         </div>
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>部署</th><th>ユースケース</th><th className="r">削減時間/月</th><th className="r">年間効果</th><th className="r">年間Devin費用</th></tr></thead>
+            <thead><tr><th>部署</th><th>ユースケース</th><th className="r">削減時間/月</th><th className="r">年間効果</th><th className="r">年間利用額（クレジット）</th></tr></thead>
             <tbody>
               {adoptedPairs.map(p => {
                 const pm = pairMonthly(metricsFor(p.dept, p.uc, overrides));
@@ -75,6 +75,7 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides 
           {scenarios.map((s, i) => (
             <div key={s.id} className={`scen ${i === scenarios.length - 1 ? 'final' : ''}`} style={{ animationDelay: `${i * 90}ms` }}>
               <div className="scen-name">{s.name}<small>{s.t.depts}部署</small></div>
+              <div className={`scen-plan ${s.t.plan}`}>{planLabel(s.t.plan)}</div>
               <div className="scen-row"><span>年間効果</span><b className="eff">{fmtYen(s.t.effectJpy * 12)}</b></div>
               <div className="scen-row"><span>Devin年間費用</span><b className="cst">{fmtYen(s.t.costJpy === null ? null : s.t.costJpy * 12)}</b></div>
               <div className="scen-row"><span>年間純効果</span><b>{fmtYen(s.t.netJpy === null ? null : s.t.netJpy * 12)}</b></div>

@@ -36,6 +36,7 @@ export interface Department {
 }
 
 export const sources: Record<string, Source> = {
+  teams: { label: 'Devin Docs｜セルフサービスプラン（Teams $80/月）', url: 'https://docs.devin.ai/ja/admin/billing/self-serve' },
   pricing: { label: 'TechCrunch（2025年4月）｜Devin 旧Teamプラン $2.00/ACU', url: 'https://techcrunch.com/2025/04/03/devin-the-viral-coding-ai-agent-gets-a-new-pay-as-you-go-plan/' },
   enterprise: { label: 'Devin Docs｜Enterprise は契約（Order Form）単価のACU課金', url: 'https://docs.devin.ai/admin/billing/enterprise' },
   fx: { label: 'ドル円 2026年12月（12/14時点 約161円）', url: 'https://hiro-fx.com/tools-kx52/archive/2026/12/' },
@@ -73,42 +74,42 @@ export const useCases: UseCase[] = [
   {
     id: 'alert', name: '障害の一次調査', short: 'Automations・Oncall', proven: true, origin: 'WinTicket',
     desc: 'アラート発生時にログ・メトリクスを調べ、原因候補と次の確認手順を返す。対応の判断は人が行う。',
-    unit: 'アラート', ref: { volume: 40, hours: 1.5, reduction: 50, acu: 3 },
+    unit: 'アラート', ref: { volume: 300, hours: 1.5, reduction: 50, acu: 3 },
   },
   {
     id: 'spec', name: '設計資料・仕様書', short: 'DeepWiki・仕様書36件中33件', proven: true, origin: 'WinTicket',
     desc: '既存コードと要件から仕様書の下書きを作り、レビューで仕上げる。WINTICKETは2か月で36件中33件を共同作成。',
-    unit: '仕様書', ref: { volume: 16, hours: 6, reduction: 30, acu: 4 },
+    unit: '仕様書', ref: { volume: 120, hours: 6, reduction: 30, acu: 4 },
   },
   {
     id: 'analysis', name: '分析依頼の自動化', short: 'Slack→SQL生成・実行', proven: true, origin: 'WinTicket',
     desc: 'Slackの分析依頼を受けてSQLを生成・実行し、結果を返す。',
-    unit: '依頼', ref: { volume: 60, hours: 1, reduction: 60, acu: 1.5 },
+    unit: '依頼', ref: { volume: 450, hours: 1, reduction: 60, acu: 1.5 },
   },
   {
     id: 'review', name: 'レビューの一次対応', short: 'Devin Review', proven: true, origin: 'AIオペレーション室／SGEマンガ事業部',
     desc: 'PRごとにレビューコメントと修正案を下書きする。採否とマージは人が判断する。',
-    unit: 'PR', ref: { volume: 150, hours: 0.5, reduction: 30, acu: 1 },
+    unit: 'PR', ref: { volume: 1120, hours: 0.5, reduction: 30, acu: 1 },
   },
   {
     id: 'security', name: '脆弱性の修正', short: 'Devin Security', proven: false, origin: '提案（STEP 1で3部署に追加）',
     desc: '依存ライブラリやコードの脆弱性を検出し、修正PRを下書きする。マージは人が判断する。',
-    unit: '脆弱性', ref: { volume: 20, hours: 3, reduction: 50, acu: 3 },
+    unit: '脆弱性', ref: { volume: 150, hours: 3, reduction: 50, acu: 3 },
   },
   {
     id: 'migration', name: '移行と刷新', short: '新旧差分の調査', proven: false, origin: '提案（タップル・Ameba想定）',
     desc: '仕様とテストから新旧の挙動差を列挙し、差分表と不足している回帰テストのPRを下書きする。',
-    unit: 'API・画面', ref: { volume: 12, hours: 6, reduction: 40, acu: 6 },
+    unit: 'API・画面', ref: { volume: 90, hours: 6, reduction: 40, acu: 6 },
   },
   {
     id: 'e2e', name: 'テストの追加と回帰テスト', short: 'E2E失敗の切り分け', proven: false, origin: '提案（MG-DX想定）',
     desc: '匿名化した失敗ログ・テスト定義・直近差分を突き合わせ、原因候補と根拠をチケットに下書きする。',
-    unit: '失敗', ref: { volume: 40, hours: 1.2, reduction: 45, acu: 2 },
+    unit: '失敗', ref: { volume: 300, hours: 1.2, reduction: 45, acu: 2 },
   },
   {
     id: 'ci', name: 'CI失敗調査・定型修正', short: '共通基盤のCI', proven: false, origin: '提案（SGEコア技術本部想定）',
     desc: 'CI失敗を要約し、再現手順と小規模な修正案を下書きする。再現できるものはテストを追加する。',
-    unit: 'CI失敗', ref: { volume: 40, hours: 1, reduction: 40, acu: 2 },
+    unit: 'CI失敗', ref: { volume: 300, hours: 1, reduction: 40, acu: 2 },
   },
 ];
 
@@ -118,9 +119,9 @@ export const departments: Department[] = [
     id: 'win', name: 'WinTicket', company: '株式会社WinTicket', domain: 'media', wave: 2, scale: 1,
     summary: '競輪・オートレースのネット投票サービス。SRE・仕様書・分析依頼でDevinを公開。',
     uses: {
-      alert: { fit: 'adopted', reason: 'Devin Auto-Triageでアラート対応を自動化（公開事例）。', source: 'winticket', metrics: { volume: 40, hours: 1.5, reduction: 50, acu: 3 } },
-      spec: { fit: 'adopted', reason: '2025年12月〜2026年1月の仕様書36件中33件をDevinと共同作成（公開事例）。', source: 'winticket', metrics: { volume: 16, hours: 6, reduction: 30, acu: 4 } },
-      analysis: { fit: 'adopted', reason: 'Slackからの分析依頼でSQL生成・実行（公開事例）。', source: 'winticket', metrics: { volume: 60, hours: 1, reduction: 60, acu: 1.5 } },
+      alert: { fit: 'adopted', reason: 'Devin Auto-Triageでアラート対応を自動化（公開事例）。', source: 'winticket', metrics: { volume: 300, hours: 1.5, reduction: 50, acu: 3 } },
+      spec: { fit: 'adopted', reason: '2025年12月〜2026年1月の仕様書36件中33件をDevinと共同作成（公開事例）。', source: 'winticket', metrics: { volume: 120, hours: 6, reduction: 30, acu: 4 } },
+      analysis: { fit: 'adopted', reason: 'Slackからの分析依頼でSQL生成・実行（公開事例）。', source: 'winticket', metrics: { volume: 450, hours: 1, reduction: 60, acu: 1.5 } },
       review: { fit: 'high', reason: '合同勉強会でPRレビュー事例を共有済み。既存のDevin運用に追加しやすい。', source: 'manga' },
       security: { fit: 'high', step: 1, reason: '既存のDevin運用に脆弱性修正を加え、3部署の型として数字で確かめる。', source: 'investment' },
     },
@@ -129,7 +130,7 @@ export const departments: Department[] = [
     id: 'ai-ops', name: 'AIオペレーション室', company: '株式会社サイバーエージェント', domain: 'hq', wave: 3, scale: 1,
     summary: '全社の生成AI活用を推進。DevinとGitHub ActionsでPRレビュー・修正案を自動化。',
     uses: {
-      review: { fit: 'adopted', reason: 'DevinとGitHub ActionsでPRレビューと修正案作成を自動化（公開事例）。', source: 'review', metrics: { volume: 200, hours: 0.5, reduction: 30, acu: 1 } },
+      review: { fit: 'adopted', reason: 'DevinとGitHub ActionsでPRレビューと修正案作成を自動化（公開事例）。', source: 'review', metrics: { volume: 1500, hours: 0.5, reduction: 30, acu: 1 } },
       security: { fit: 'high', step: 1, reason: 'GitHub Actions連携の延長で、脆弱性の修正PRまで任せられる。', source: 'review' },
       ci: { fit: 'high', reason: 'GitHub Actions連携の延長で、CI失敗の要約・修正案まで広げやすい。', source: 'review' },
     },
@@ -138,7 +139,7 @@ export const departments: Department[] = [
     id: 'manga', name: 'SGEマンガ事業部', company: '株式会社サイバーエージェント（SGE）', domain: 'game', wave: 2, scale: 1,
     summary: 'DevinによるPRレビューをチームの開発フローに組み込み、合同勉強会で紹介。',
     uses: {
-      review: { fit: 'adopted', reason: 'DevinによるPRレビューを開発フローに組み込み（公開事例）。', source: 'manga', metrics: { volume: 120, hours: 0.5, reduction: 30, acu: 1 } },
+      review: { fit: 'adopted', reason: 'DevinによるPRレビューを開発フローに組み込み（公開事例）。', source: 'manga', metrics: { volume: 900, hours: 0.5, reduction: 30, acu: 1 } },
       security: { fit: 'high', step: 1, reason: 'レビュー運用に脆弱性修正を加え、3部署の型として数字で確かめる。', source: 'manga' },
       spec: { fit: 'mid', step: 2, reason: 'WinTicketの仕様書共同作成の型を、DeepWikiと合わせて試せる。', source: 'winticket' },
     },

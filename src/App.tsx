@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { allPairs, type Metrics } from './data';
-import { DEFAULT_SETTINGS, fmtNum, fmtPct, fmtYen, presetKeys, pricingReady, totals, type Overrides, type Settings } from './calc';
+import { DEFAULT_SETTINGS, fmtNum, fmtPct, fmtYen, planLabel, presetKeys, pricingReady, totals, type Overrides, type Settings } from './calc';
 import { MatrixView } from './MatrixView';
 import { MapView } from './MapView';
 import { RoiView } from './RoiView';
@@ -8,7 +8,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { SourcesFooter } from './SourcesFooter';
 import { useAnimated } from './useAnimated';
 
-const STORE = 'devinscale-ca-v4';
+const STORE = 'devinscale-ca-v5';
 const SESSION_URL = 'https://app.devin.ai/sessions/fa92d75a93a04be69f76a5a44ef2f575';
 
 interface Stored { active: string[]; settings: Settings; overrides: Overrides }
@@ -107,7 +107,7 @@ export default function App() {
         <Kpi label="展開部署" n={t.depts} f={n => fmtNum(n)} unit="部署" />
         <Kpi label="月間の削減時間" n={t.netHours} f={n => fmtNum(n)} unit="時間" />
         <Kpi label="年間効果額" n={t.effectJpy * 12} f={fmtYen} accent />
-        <Kpi label="Devin年間費用" n={(t.costJpy ?? 0) * 12} f={fmtYen} cost onClick={() => setShowSettings(true)} />
+        <Kpi label={`Devin年間費用（${planLabel(t.plan)}）`} n={(t.costJpy ?? 0) * 12} f={fmtYen} cost onClick={() => setShowSettings(true)} />
         <Kpi label="ROI" n={t.roi ?? 0} f={n => (ready ? fmtPct(n) : '—')} />
       </section>
 

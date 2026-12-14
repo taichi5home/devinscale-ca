@@ -354,3 +354,10 @@ details[open] summary h3::after { content: '－'; }
   .guarantee { grid-template-columns: 1fr; gap: 8px; }
   .scen-grid, .impact .ladder { grid-template-columns: 1fr; }
 }
+
+.stair-plan { margin-top: auto; align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-2); color: var(--text-muted); }
+.stair-base + .stair-plan { margin-top: 6px; }
+.now .stair-plan { margin-top: 6px; }
+.stair-plan.enterprise, .scen-plan.enterprise { color: #f5c04a; border-color: rgba(245, 192, 74, .45); background: rgba(245, 192, 74, .08); }
+.stair-plan.teams, .scen-plan.teams { color: #7dd3fc; border-color: rgba(125, 211, 252, .4); background: rgba(125, 211, 252, .06); }
+.scen-plan { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-2); margin-bottom: 8px; }

@@ -28,11 +28,14 @@ export function SettingsPanel({ settings, onChange, onClose, onReset }: { settin
         <div className="fields">
           <NumField label="ACU単価" unit="USD / ACU" step={0.05} value={settings.acuPriceUsd} onChange={v => set('acuPriceUsd', v ?? 0)} hint={`= ${fmtNum(acuJpy(settings))}円 / ACU`} />
           <NumField label="為替" unit="円 / USD" value={settings.usdJpy} onChange={v => set('usdJpy', v ?? 0)} />
-          <NumField label="固定費（任意）" unit="円 / 月" value={settings.fixedMonthlyJpy} onChange={v => set('fixedMonthlyJpy', v)} optional hint="契約の最低利用額などがあれば" />
+          <NumField label="Teamsプラン月額" unit="USD / 月・部署" value={settings.teamsMonthlyUsd} onChange={v => set('teamsMonthlyUsd', v ?? 0)} hint="クレジットとして充当。利用がこれを超えると従量" />
+          <NumField label="Enterprise最低年額" unit="円 / 年" step={1000000} value={settings.enterpriseMinYearJpy} onChange={v => set('enterpriseMinYearJpy', v ?? 0)} hint="超過分は利用量に応じて加算" />
+          <NumField label="Enterpriseに切り替えるSTEP" unit="STEP" step={1} value={settings.enterpriseStep} onChange={v => set('enterpriseStep', Math.min(4, Math.max(1, Math.round(v ?? 2))))} hint="1〜3（4にするとTeamsのまま）" />
         </div>
         <p className="note">
-          初期値は公開情報です：$2.00/ACU は旧Teamプランの公開単価（<a href={sources.pricing.url} target="_blank" rel="noreferrer">TechCrunch 2025年4月</a>）。
-          現行のEnterpriseは契約ごとの単価で、公開されていません（<a href={sources.enterprise.url} target="_blank" rel="noreferrer">Devin Docs</a>）。為替は2026年12月14日時点の約161円。
+          Teamsプラン $80/月（前払いクレジットとしてチームで共有）は<a href={sources.teams.url} target="_blank" rel="noreferrer">Devin Docs</a>の公開価格です。CyberAgentグループは現在Teamsプランで利用しています。
+          Enterpriseの最低年額（4,000万円弱）は提案側の想定値で、実際は契約ごとに決まります（<a href={sources.enterprise.url} target="_blank" rel="noreferrer">Devin Docs</a>）。
+          利用量の換算 $2.00/ACU は旧Teamプランの公開単価（<a href={sources.pricing.url} target="_blank" rel="noreferrer">TechCrunch 2025年4月</a>）を仮置きしています。為替は2026年12月14日時点の約161円。
         </p>
         <h3>効果の換算</h3>
         <div className="fields">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { allPairs, departments, domains, waves, type Department, type UseCaseId } from './data';
-import { fmtNum, fmtPct, fmtYen, metricsFor, pairMonthly, presetKeys, totals, ucById, type Overrides, type Settings } from './calc';
+import { fmtNum, fmtPct, fmtYen, metricsFor, pairMonthly, planLabel, presetKeys, totals, ucById, type Overrides, type Settings } from './calc';
 import { deptOrg, intel, orgNodes, type OrgNode } from './orgData';
 
 interface Props {
@@ -23,7 +23,8 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
   const [selOrg, setSelOrg] = useState('tapple');
   const [playing, setPlaying] = useState(false);
   const node = orgNodes.find(n => n.id === selOrg)!;
-  const stepRoi = useMemo(() => waves.map(w => totals(presetKeys(w.id), settings, overrides).roi), [settings, overrides]);
+  const stepT = useMemo(() => waves.map(w => totals(presetKeys(w.id), settings, overrides)), [settings, overrides]);
+  const stepRoi = stepT.map(t => t.roi);
   const dept = deptByOrg.get(selOrg);
 
   const currentWave = [3, 2, 1, 0].find(w => [...presetKeys(w)].every(k => active.has(k))) ?? 0;
@@ -75,6 +76,7 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
         <button className={`now ${currentWave === 0 ? 'cur' : ''}`} onClick={() => applyWave(0)}>
           <small>現状 · {waves[0].period}</small><b>導入済み3部署</b>
           <span className="stair-roi">ROI <b>{fmtPct(stepRoi[0])}</b></span>
+          <span className={`stair-plan ${stepT[0].plan}`}>{planLabel(stepT[0].plan)}｜年{fmtYen((stepT[0].costJpy ?? 0) * 12)}</span>
         </button>
         {waves.slice(1).map(w => (
           <button key={w.id} className={`stair st${w.id} ${currentWave >= w.id ? 'done' : ''} ${currentWave === w.id ? 'cur' : ''}`} onClick={() => applyWave(w.id)}>
@@ -83,6 +85,7 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
             <b className="stair-t">{w.title}</b>
             <ul>{w.items.map(i => <li key={i}>{i}</li>)}</ul>
             {w.base && <span className="stair-base">{w.base}</span>}
+            <span className={`stair-plan ${stepT[w.id].plan}`}>{stepT[w.id].plan !== stepT[w.id - 1].plan && '切替 → '}{planLabel(stepT[w.id].plan)}｜Devin費用 年{fmtYen((stepT[w.id].costJpy ?? 0) * 12)}</span>
           </button>
         ))}
         <div className="wave-actions">
@@ -92,7 +95,7 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
           <button className="btn ghost" onClick={stepNext} disabled={done}>次の1件 ›</button>
         </div>
       </div>
-      <p className="fde">最初の1テーマで効果を確かめつつ、STEP 2・3まで見据えた全体像を先に合意。各段階にはFDEが伴走します。<span>STEPを進むごとにSkills・Memoryがたまり、1件あたりACU −{settings.learnAcuPct}%・削減率 +{settings.learnReductionPts}pt（前提で変更可）</span></p>
+      <p className="fde">最初の1テーマで効果を確かめつつ、STEP 2・3まで見据えた全体像を先に合意。各段階にはFDEが伴走します。<span>現在のTeamsプランで型を確かめ、STEP {settings.enterpriseStep}からEnterprise契約（最低 年{fmtYen(settings.enterpriseMinYearJpy)}）に切り替え。STEPを進むごとにSkills・Memoryがたまり、1件あたりACU −{settings.learnAcuPct}%・削減率 +{settings.learnReductionPts}pt（前提で変更可）</span></p>
 
       <div className="coverage">
         <div className="cov-text"><b>{litDepts}</b> / {departments.length} 部署で稼働<span>（{allPairs.filter(p => active.has(p.key)).length} / {allPairs.length} ユースケース）</span></div>

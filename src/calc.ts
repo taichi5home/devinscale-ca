@@ -4,7 +4,9 @@ export interface Settings {
   hourlyJpy: number;
   acuPriceUsd: number;
   usdJpy: number;
-  fixedMonthlyJpy: number | null;
+  teamsMonthlyUsd: number;
+  enterpriseMinYearJpy: number;
+  enterpriseStep: number;
   overheadHours: number;
   learnAcuPct: number;
   learnReductionPts: number;
@@ -14,7 +16,9 @@ export const DEFAULT_SETTINGS: Settings = {
   hourlyJpy: 6000,
   acuPriceUsd: 2,
   usdJpy: 161,
-  fixedMonthlyJpy: null,
+  teamsMonthlyUsd: 80,
+  enterpriseMinYearJpy: 38_000_000,
+  enterpriseStep: 2,
   overheadHours: 8,
   learnAcuPct: 10,
   learnReductionPts: 2,
@@ -43,7 +47,11 @@ export function pairMonthly(m: Metrics) {
 }
 
 export const acuJpy = (s: Settings) => s.acuPriceUsd * s.usdJpy;
-export const pricingReady = (s: Settings) => s.acuPriceUsd > 0 || (s.fixedMonthlyJpy ?? 0) > 0;
+export const pricingReady = (s: Settings) => s.acuPriceUsd > 0;
+
+export type Plan = 'teams' | 'enterprise';
+export const planOf = (level: number, s: Settings): Plan => (level >= s.enterpriseStep ? 'enterprise' : 'teams');
+export const planLabel = (p: Plan) => (p === 'teams' ? 'Teamsプラン' : 'Enterprise契約');
 
 export interface Totals {
   depts: number;
@@ -58,16 +66,26 @@ export interface Totals {
   netJpy: number | null;
   roi: number | null;
   level: number;
+  plan: Plan;
+  usageJpy: number;
 }
 
-function costOf(acu: number, s: Settings): number | null {
+function costOf(plan: Plan, deptAcu: Map<string, number>, s: Settings): number | null {
   if (!pricingReady(s)) return null;
-  return acu * acuJpy(s) + (s.fixedMonthlyJpy ?? 0);
+  const unit = acuJpy(s);
+  if (plan === 'enterprise') {
+    let acu = 0;
+    for (const a of deptAcu.values()) acu += a;
+    return Math.max(s.enterpriseMinYearJpy / 12, acu * unit);
+  }
+  let cost = 0;
+  for (const a of deptAcu.values()) cost += Math.max(s.teamsMonthlyUsd * s.usdJpy, a * unit);
+  return cost;
 }
 
 export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (key: string, wave: number) => number = () => 1): Totals {
   let saved = 0, acu = 0, tasks = 0;
-  const depts = new Set<string>();
+  const deptAcu = new Map<string, number>();
   let pairs = 0;
   const level = stepLevel(active);
   const acuMul = Math.pow(1 - (s.learnAcuPct ?? 0) / 100, level);
@@ -80,16 +98,17 @@ export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (
     saved += m.saved * f;
     acu += m.acu * f;
     tasks += m.tasks * f;
-    depts.add(p.dept.id);
+    deptAcu.set(p.dept.id, (deptAcu.get(p.dept.id) ?? 0) + m.acu * f);
     pairs++;
   }
-  const overheadHours = depts.size * s.overheadHours;
+  const plan = planOf(level, s);
+  const overheadHours = deptAcu.size * s.overheadHours;
   const netHours = saved - overheadHours;
   const effectJpy = netHours * s.hourlyJpy;
-  const costJpy = costOf(acu, s);
+  const costJpy = costOf(plan, deptAcu, s);
   const netJpy = costJpy === null ? null : effectJpy - costJpy;
   const roi = costJpy && netJpy !== null ? netJpy / costJpy : null;
-  return { depts: depts.size, pairs, tasks, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi, level };
+  return { depts: deptAcu.size, pairs, tasks, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi, level, plan, usageJpy: acu * acuJpy(s) };
 }
 
 export function stepLevel(active: Set<string>): number {
