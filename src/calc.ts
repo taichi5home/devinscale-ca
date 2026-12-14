@@ -2,17 +2,17 @@ import { allPairs, departments, useCases, waves, type Department, type Metrics, 
 
 export interface Settings {
   hourlyJpy: number;
-  acuPriceJpy: number | null;
+  acuPriceUsd: number;
+  usdJpy: number;
   fixedMonthlyJpy: number | null;
-  perDeptMonthlyJpy: number | null;
   overheadHours: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   hourlyJpy: 6000,
-  acuPriceJpy: null,
+  acuPriceUsd: 2,
+  usdJpy: 161,
   fixedMonthlyJpy: null,
-  perDeptMonthlyJpy: null,
   overheadHours: 8,
 };
 
@@ -38,8 +38,8 @@ export function pairMonthly(m: Metrics) {
   return { saved, acu: m.volume * m.acu, tasks: m.volume };
 }
 
-export const pricingReady = (s: Settings) =>
-  s.acuPriceJpy !== null || s.fixedMonthlyJpy !== null || s.perDeptMonthlyJpy !== null;
+export const acuJpy = (s: Settings) => s.acuPriceUsd * s.usdJpy;
+export const pricingReady = (s: Settings) => s.acuPriceUsd > 0 || (s.fixedMonthlyJpy ?? 0) > 0;
 
 export interface Totals {
   depts: number;
@@ -55,9 +55,9 @@ export interface Totals {
   roi: number | null;
 }
 
-function costOf(acu: number, depts: number, s: Settings): number | null {
+function costOf(acu: number, s: Settings): number | null {
   if (!pricingReady(s)) return null;
-  return acu * (s.acuPriceJpy ?? 0) + (s.fixedMonthlyJpy ?? 0) + depts * (s.perDeptMonthlyJpy ?? 0);
+  return acu * acuJpy(s) + (s.fixedMonthlyJpy ?? 0);
 }
 
 export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (key: string, wave: number) => number = () => 1): Totals {
@@ -78,7 +78,7 @@ export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (
   const overheadHours = depts.size * s.overheadHours;
   const netHours = saved - overheadHours;
   const effectJpy = netHours * s.hourlyJpy;
-  const costJpy = costOf(acu, depts.size, s);
+  const costJpy = costOf(acu, s);
   const netJpy = costJpy === null ? null : effectJpy - costJpy;
   const roi = costJpy && netJpy !== null ? netJpy / costJpy : null;
   return { depts: depts.size, pairs, tasks, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi };

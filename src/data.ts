@@ -36,6 +36,9 @@ export interface Department {
 }
 
 export const sources: Record<string, Source> = {
+  pricing: { label: 'TechCrunch（2025年4月）｜Devin 旧Teamプラン $2.00/ACU', url: 'https://techcrunch.com/2025/04/03/devin-the-viral-coding-ai-agent-gets-a-new-pay-as-you-go-plan/' },
+  enterprise: { label: 'Devin Docs｜Enterprise は契約（Order Form）単価のACU課金', url: 'https://docs.devin.ai/admin/billing/enterprise' },
+  fx: { label: 'ドル円 2026年12月（12/14時点 約161円）', url: 'https://hiro-fx.com/tools-kx52/archive/2026/12/' },
   winticket: { label: 'Developers Blog｜WINTICKETのアラート対応自動化', url: 'https://developers.cyberagent.co.jp/blog/archives/65832/' },
   review: { label: 'AIオペレーション室｜Devin × GitHub Actions', url: 'https://note.com/ca_ai_ope/n/n0894f6d4b75e' },
   manga: { label: 'Developers Blog｜WinTicket × タップル × SGEマンガ事業部', url: 'https://developers.cyberagent.co.jp/blog/archives/58450/' },

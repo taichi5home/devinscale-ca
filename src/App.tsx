@@ -6,8 +6,9 @@ import { MapView } from './MapView';
 import { RoiView } from './RoiView';
 import { SettingsPanel } from './SettingsPanel';
 import { SourcesFooter } from './SourcesFooter';
+import { useAnimated } from './useAnimated';
 
-const STORE = 'devinscale-ca-v1';
+const STORE = 'devinscale-ca-v2';
 const SESSION_URL = 'https://app.devin.ai/sessions/fa92d75a93a04be69f76a5a44ef2f575';
 
 interface Stored { active: string[]; settings: Settings; overrides: Overrides }
@@ -82,7 +83,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark" aria-hidden>CA</div>
+          <div className="brand-mark" aria-hidden>CA<i /></div>
           <div>
             <div className="eyebrow">CyberAgent Group × Devin</div>
             <h1>Devin グループ展開シミュレーター</h1>
@@ -103,15 +104,14 @@ export default function App() {
       </nav>
 
       <section className="summary" aria-label="現在のシミュレーション">
-        <Kpi label="展開部署" value={`${t.depts}`} unit="部署" />
-        <Kpi label="稼働ユースケース" value={`${t.pairs}`} unit="件" />
-        <Kpi label="月間の削減時間（純）" value={fmtNum(t.netHours)} unit="時間" />
-        <Kpi label="年間効果額" value={fmtYen(t.effectJpy * 12)} accent />
-        <Kpi label="Devin年間費用" value={ready ? fmtYen((t.costJpy ?? 0) * 12) : '料金未入力'} muted={!ready} onClick={ready ? undefined : () => setShowSettings(true)} />
-        <Kpi label="ROI（定常月）" value={fmtPct(t.roi)} muted={!ready} />
+        <Kpi label="展開部署" n={t.depts} f={n => fmtNum(n)} unit="部署" />
+        <Kpi label="月間の削減時間" n={t.netHours} f={n => fmtNum(n)} unit="時間" />
+        <Kpi label="年間効果額" n={t.effectJpy * 12} f={fmtYen} accent />
+        <Kpi label="Devin年間費用" n={(t.costJpy ?? 0) * 12} f={fmtYen} cost onClick={() => setShowSettings(true)} />
+        <Kpi label="ROI" n={t.roi ?? 0} f={n => (ready ? fmtPct(n) : '—')} />
       </section>
 
-      <main className="content">
+      <main className="content" key={tab}>
         {tab === 'matrix' && <MatrixView active={active} onToggle={togglePair} onNext={() => setTab('map')} />}
         {tab === 'map' && (
           <MapView active={active} flash={flash} narration={narration} settings={settings} overrides={overrides}
@@ -119,7 +119,7 @@ export default function App() {
         )}
         {tab === 'roi' && (
           <RoiView active={active} settings={settings} overrides={overrides} setAdopted={setAdopted}
-            setOverrides={setOverrides} openSettings={() => setShowSettings(true)} onApply={applyActive} />
+            setOverrides={setOverrides} openSettings={() => setShowSettings(true)} />
         )}
       </main>
 
@@ -132,10 +132,11 @@ export default function App() {
   );
 }
 
-function Kpi({ label, value, unit, accent, muted, onClick }: { label: string; value: string; unit?: string; accent?: boolean; muted?: boolean; onClick?: () => void }) {
+function Kpi({ label, n, f, unit, accent, cost, onClick }: { label: string; n: number; f: (n: number) => string; unit?: string; accent?: boolean; cost?: boolean; onClick?: () => void }) {
   const Tag = onClick ? 'button' : 'div';
+  const value = f(useAnimated(n));
   return (
-    <Tag className={`kpi ${accent ? 'accent' : ''} ${muted ? 'muted' : ''}`} onClick={onClick}>
+    <Tag className={`kpi ${accent ? 'accent' : ''} ${cost ? 'cost' : ''}`} onClick={onClick}>
       <span className="kpi-label">{label}</span>
       <span className="kpi-value">{value}{unit && <small>{unit}</small>}</span>
     </Tag>

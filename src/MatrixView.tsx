@@ -1,50 +1,32 @@
-import { useMemo, useState } from 'react';
-import { allPairs, departments, domains, sources, useCases, type Department, type UseCaseId } from './data';
+import { useState } from 'react';
+import { departments, domains, sources, useCases, type Department, type UseCaseId } from './data';
 import { ucById } from './calc';
 
 const fitLabel = { adopted: '導入済み', high: '適合度 高', mid: '適合度 中' } as const;
 
 export function MatrixView({ active, onToggle, onNext }: { active: Set<string>; onToggle: (k: string, label: string) => void; onNext: () => void }) {
-  const [onlyHigh, setOnlyHigh] = useState(false);
   const [sel, setSel] = useState<{ d: Department; u: UseCaseId } | null>({ d: departments[3], u: 'migration' });
 
-  const stats = useMemo(() => {
-    const adoptedDepts = new Set(allPairs.filter(p => p.wave === 0).map(p => p.dept.id));
-    const adoptedUcs = new Set(allPairs.filter(p => p.wave === 0).map(p => p.uc));
-    const cand = allPairs.filter(p => p.wave > 0);
-    const candDepts = new Set(cand.filter(p => !adoptedDepts.has(p.dept.id)).map(p => p.dept.id));
-    return { adoptedDepts: adoptedDepts.size, adoptedUcs: adoptedUcs.size, candDepts: candDepts.size, cand: cand.length, high: cand.filter(p => p.dept.uses[p.uc]?.fit === 'high').length };
-  }, []);
 
-  const colStats = (u: UseCaseId) => {
-    const ps = allPairs.filter(p => p.uc === u);
-    return { adopted: ps.filter(p => p.wave === 0).length, cand: ps.filter(p => p.wave > 0).length };
-  };
 
   return (
     <div className="view">
       <div className="view-head">
         <div>
           <h2>どの部署が、どのユースケースを持っているか</h2>
-          <p className="lead">公開事例のある3部署のユースケースを起点に、同じ型を使える部署を一覧にしました。セルを押すと根拠と出典を確認できます。</p>
+          <p className="lead">緑が導入済み（公開事例）、青が展開できる部署です。セルを押すと根拠を確認できます。</p>
         </div>
         <button className="btn primary" onClick={onNext}>展開シミュレーションへ →</button>
       </div>
 
-      <div className="stat-row">
-        <div className="stat green"><span>ユースケースを持つ部署</span><b>{stats.adoptedDepts}<small>部署</small></b><em>{stats.adoptedUcs}種類のユースケース（公開事例）</em></div>
-        <div className="stat blue"><span>展開できる部署（未導入）</span><b>{stats.candDepts}<small>部署</small></b><em>公開情報からの仮説・導入状況は未確認</em></div>
-        <div className="stat"><span>展開候補の組み合わせ</span><b>{stats.cand}<small>件</small></b><em>うち適合度 高 {stats.high}件</em></div>
-      </div>
 
       <div className="toolbar">
         <div className="legend">
           <span><i className="dot adopted" />導入済み（公開事例）</span>
           <span><i className="dot high" />展開候補・適合度 高</span>
           <span><i className="dot mid" />展開候補・適合度 中</span>
-          <span><i className="dot on" />シミュレーションで展開中</span>
+          <span><i className="dot on" />展開中</span>
         </div>
-        <label className="switch"><input type="checkbox" checked={onlyHigh} onChange={e => setOnlyHigh(e.target.checked)} /> 適合度 高のみ</label>
       </div>
 
       <div className="split">
@@ -78,7 +60,7 @@ export function MatrixView({ active, onToggle, onNext }: { active: Set<string>; 
                         </th>
                         {useCases.map(u => {
                           const f = d.uses[u.id];
-                          if (!f || (onlyHigh && f.fit === 'mid')) return <td key={u.id} className="cell empty">–</td>;
+                          if (!f) return <td key={u.id} className="cell empty">–</td>;
                           const key = `${d.id}:${u.id}`;
                           const on = active.has(key);
                           const isSel = sel?.d.id === d.id && sel.u === u.id;
@@ -97,12 +79,6 @@ export function MatrixView({ active, onToggle, onNext }: { active: Set<string>; 
                 ];
               })}
             </tbody>
-            <tfoot>
-              <tr>
-                <th className="sticky-col">集計</th>
-                {useCases.map(u => { const c = colStats(u.id); return <td key={u.id}><b>{c.adopted}</b> 導入 / <b>{c.cand}</b> 候補</td>; })}
-              </tr>
-            </tfoot>
           </table>
         </div>
 

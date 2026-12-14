@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { allPairs, departments, domains, waves, type UseCaseId } from './data';
+import { useEffect, useState } from 'react';
+import { allPairs, departments, domains, waves, type Department, type UseCaseId } from './data';
 import { fmtNum, fmtYen, metricsFor, pairMonthly, presetKeys, ucById, type Overrides, type Settings } from './calc';
+import { deptOrg, intel, orgNodes, type OrgNode } from './orgData';
 
 interface Props {
   active: Set<string>;
@@ -14,32 +15,57 @@ interface Props {
 }
 
 const order = [...allPairs].sort((a, b) => a.wave - b.wave || departments.indexOf(a.dept) - departments.indexOf(b.dept));
+const deptByOrg = new Map(Object.entries(deptOrg).map(([d, o]) => [o, departments.find(x => x.id === d)!]));
+const tiles = orgNodes.filter(n => n.domain === 'hq' || n.parent === null);
+const pairKeys = (d: Department) => (Object.keys(d.uses) as UseCaseId[]).map(u => `${d.id}:${u}`);
 
 export function MapView({ active, flash, narration, settings, overrides, onToggle, onApply, onNext }: Props) {
-  const [selId, setSelId] = useState('tapple');
-  const sel = departments.find(d => d.id === selId)!;
+  const [selOrg, setSelOrg] = useState('tapple');
+  const [playing, setPlaying] = useState(false);
+  const node = orgNodes.find(n => n.id === selOrg)!;
+  const dept = deptByOrg.get(selOrg);
 
   const currentWave = [3, 2, 1, 0].find(w => [...presetKeys(w)].every(k => active.has(k))) ?? 0;
+  const done = order.every(x => active.has(x.key));
+  const litDepts = departments.filter(d => pairKeys(d).some(k => active.has(k))).length;
 
   const stepNext = () => {
     const p = order.find(x => !active.has(x.key));
-    if (!p) return;
+    if (!p) return false;
     const next = new Set(active); next.add(p.key);
-    setSelId(p.dept.id);
+    setSelOrg(deptOrg[p.dept.id]);
     onApply(next, `${p.dept.name}に「${ucById.get(p.uc)!.name}」を展開`);
+    return true;
   };
 
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(() => { if (!stepNext()) setPlaying(false); }, 650);
+    return () => window.clearTimeout(id);
+  });
+
   const applyWave = (w: number) => {
+    setPlaying(false);
     const wv = waves[w];
     onApply(new Set(presetKeys(w)), w === 0 ? '導入済み3部署の状態に戻しました' : `${wv.name}「${wv.label}」を適用`);
+  };
+
+  const stateOf = (n: OrgNode) => {
+    const d = deptByOrg.get(n.id);
+    if (!d) return { cls: 'other', label: '' };
+    const keys = pairKeys(d);
+    const adopted = Object.values(d.uses).some(f => f?.fit === 'adopted');
+    const on = keys.some(k => active.has(k));
+    const fl = keys.some(k => flash.has(k));
+    return { cls: `${adopted ? 'adopted' : on ? 'deployed' : 'cand'}${fl ? ' flash' : ''}`, label: adopted ? '導入済み' : on ? '展開中' : `W${d.wave}` };
   };
 
   return (
     <div className="view">
       <div className="view-head">
         <div>
-          <h2>ボタンを押して、グループ全体への展開を確かめる</h2>
-          <p className="lead">Waveを選ぶか、1件ずつ展開してください。部署を押すと個別にユースケースを追加できます。上部の効果額がその場で変わります。</p>
+          <h2>グループ全体に、Devinを広げていく</h2>
+          <p className="lead">組織マップ（公開情報）上で展開します。Waveを押すか「自動で全社展開」を押すと、上部の効果額と費用がその場で変わります。</p>
         </div>
         <button className="btn primary" onClick={onNext}>投資対効果へ →</button>
       </div>
@@ -49,81 +75,84 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
           <button key={w.id} className={`wave ${currentWave >= w.id ? 'done' : ''} ${currentWave === w.id ? 'cur' : ''}`} onClick={() => applyWave(w.id)}>
             <span className="wave-n">{w.name}{w.id > 0 && <small>{w.start}か月目〜</small>}</span>
             <b>{w.label}</b>
-            <small>{w.desc}</small>
           </button>
         ))}
         <div className="wave-actions">
-          <button className="btn primary" onClick={stepNext} disabled={order.every(x => active.has(x.key))}>次の1件を展開 ▶</button>
-          <button className="btn ghost" onClick={() => applyWave(0)}>リセット</button>
+          <button className={`btn primary play ${playing ? 'on' : ''}`} onClick={() => { if (done) applyWave(0); setPlaying(p => !p); }}>
+            {playing ? '■ 停止' : '▶ 自動で全社展開'}
+          </button>
+          <button className="btn ghost" onClick={stepNext} disabled={done}>次の1件 ›</button>
         </div>
       </div>
 
-      <div className="narration" aria-live="polite">{narration || '展開すると、ここに追加された効果が表示されます。'}</div>
+      <div className="coverage">
+        <div className="cov-text"><b>{litDepts}</b> / {departments.length} 部署で稼働<span>（{allPairs.filter(p => active.has(p.key)).length} / {allPairs.length} ユースケース）</span></div>
+        <div className="cov-bar"><i style={{ width: `${(litDepts / departments.length) * 100}%` }} /></div>
+        <div className="narration" key={narration} aria-live="polite">{narration || '展開すると、ここに追加された効果が表示されます。'}</div>
+      </div>
 
       <div className="split">
         <div className="map">
           {domains.map(dm => (
             <div className="lane" key={dm.id}>
-              <div className="lane-head"><b>{dm.name}</b><small>{dm.desc}</small></div>
-              {departments.filter(d => d.domain === dm.id).map(d => {
-                const keys = (Object.keys(d.uses) as UseCaseId[]).map(u => `${d.id}:${u}`);
-                const onCount = keys.filter(k => active.has(k)).length;
-                const adopted = Object.values(d.uses).some(f => f?.fit === 'adopted');
-                const isFlash = keys.some(k => flash.has(k));
-                const state = adopted ? 'adopted' : onCount ? 'deployed' : 'idle';
-                return (
-                  <button key={d.id} className={`dept ${state} ${selId === d.id ? 'sel' : ''} ${isFlash ? 'flash' : ''}`} onClick={() => setSelId(d.id)}>
-                    <div className="dept-top">
-                      <b>{d.name}</b>
-                      <span className="dept-state">{adopted ? '導入済み' : onCount ? '展開中' : `Wave ${d.wave}`}</span>
-                    </div>
-                    <div className="pills">
-                      {(Object.keys(d.uses) as UseCaseId[]).map(u => {
-                        const k = `${d.id}:${u}`;
-                        const f = d.uses[u]!;
-                        return <span key={u} className={`pill ${active.has(k) ? 'on' : ''} ${f.fit}`}>{ucById.get(u)!.name}</span>;
-                      })}
-                    </div>
-                  </button>
-                );
-              })}
+              <div className="lane-head"><b>{dm.name}</b><small>{tiles.filter(n => n.domain === dm.id).length}組織</small></div>
+              <div className="tiles">
+                {tiles.filter(n => n.domain === dm.id).map(n => {
+                  const st = stateOf(n);
+                  return (
+                    <button key={n.id} className={`tile ${st.cls} ${selOrg === n.id ? 'sel' : ''}`} onClick={() => setSelOrg(n.id)} title={n.desc}>
+                      <span>{n.name.replace(/^株式会社\s?|株式会社$/g, '')}</span>
+                      {st.label && <em>{st.label}</em>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
+          <div className="map-legend">
+            <span><i className="dot adopted" />導入済み</span><span><i className="dot on" />展開中</span><span><i className="dot high" />展開候補</span><span><i className="dot mid" />その他のグループ組織</span>
+          </div>
         </div>
 
         <aside className="panel">
-          <div className="detail">
-            <div className="detail-top"><small>{sel.company}</small></div>
-            <h3>{sel.name}</h3>
-            <p>{sel.summary}</p>
-            <div className="uc-list">
-              {(Object.keys(sel.uses) as UseCaseId[]).map(u => {
-                const f = sel.uses[u]!;
-                const uc = ucById.get(u)!;
-                const k = `${sel.id}:${u}`;
-                const on = active.has(k);
-                const m = metricsFor(sel, u, overrides);
-                const pm = pairMonthly(m);
-                return (
-                  <div key={u} className={`uc-item ${on ? 'on' : ''}`}>
-                    <div className="uc-item-top">
-                      <b>{uc.name}</b>
-                      <span className={`tag ${f.fit === 'adopted' ? 'green' : f.fit === 'high' ? 'blue' : 'gray'}`}>{f.fit === 'adopted' ? '導入済み' : f.fit === 'high' ? '適合度 高' : '適合度 中'}</span>
+          <div className="detail" key={selOrg}>
+            <div className="detail-top"><small>{node.parent ?? (dept?.company || 'グループ会社')}</small></div>
+            <h3>{node.name}</h3>
+            {node.desc && <p>{node.desc}</p>}
+            {dept ? (
+              <div className="uc-list">
+                {(Object.keys(dept.uses) as UseCaseId[]).map(u => {
+                  const f = dept.uses[u]!;
+                  const uc = ucById.get(u)!;
+                  const k = `${dept.id}:${u}`;
+                  const on = active.has(k);
+                  const pm = pairMonthly(metricsFor(dept, u, overrides));
+                  return (
+                    <div key={u} className={`uc-item ${on ? 'on' : ''}`}>
+                      <div className="uc-item-top">
+                        <b>{uc.name}</b>
+                        <span className={`tag ${f.fit === 'adopted' ? 'green' : f.fit === 'high' ? 'blue' : 'gray'}`}>{f.fit === 'adopted' ? '導入済み' : f.fit === 'high' ? '適合度 高' : '適合度 中'}</span>
+                      </div>
+                      <div className="uc-item-num"><b>{fmtNum(pm.saved)}時間/月</b>（{fmtYen(pm.saved * settings.hourlyJpy * 12)}/年）</div>
+                      {f.fit !== 'adopted' && (
+                        <button className={`btn small ${on ? 'ghost' : 'primary'}`} onClick={() => onToggle(k, `${dept.name}に「${uc.name}」`)}>
+                          {on ? '取り消す' : '展開する'}
+                        </button>
+                      )}
                     </div>
-                    <small>{f.reason}</small>
-                    <div className="uc-item-num">
-                      月{fmtNum(m.volume)}{uc.unit} × {m.hours}h × 削減{m.reduction}% = <b>{fmtNum(pm.saved)}時間/月</b>（{fmtYen(pm.saved * settings.hourlyJpy)}）
-                    </div>
-                    {f.fit !== 'adopted' && (
-                      <button className={`btn small ${on ? 'ghost' : 'primary'}`} onClick={() => onToggle(k, `${sel.name}に「${uc.name}」`)}>
-                        {on ? '取り消す' : '展開する'}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <p className="note">件数・削減率は仮置き。「投資対効果」タブで編集できます。</p>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="detail-box"><span>展開の余地</span>公開情報では開発体制を確認できていません。ヒアリング後に展開候補として追加できます。</div>
+            )}
+            {intel.filter(x => x.org === selOrg).map(x => (
+              <div key={x.area} className="intel">
+                <span>公開情報｜{x.area}</span>
+                <p>{x.bottleneck}</p>
+                {x.sources.map(([l, u]) => <a key={u} className="src" href={u} target="_blank" rel="noreferrer">{l} ↗</a>)}
+              </div>
+            ))}
           </div>
         </aside>
       </div>
