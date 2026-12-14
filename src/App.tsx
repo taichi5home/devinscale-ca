@@ -77,6 +77,14 @@ export default function App() {
     setNarration('');
   };
 
+  const [resetN, setResetN] = useState(0);
+  const initialKeys = presetKeys(0);
+  const atInitial = active.size === initialKeys.size && [...initialKeys].every(k => active.has(k));
+  const resetToInitial = () => {
+    setResetN(n => n + 1);
+    applyActive(new Set(initialKeys), '最初の3部署（導入済み）の状態に戻しました');
+  };
+
   const ready = pricingReady(settings);
 
   return (
@@ -90,6 +98,7 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
+          <button className="btn ghost" onClick={resetToInitial} disabled={atInitial} title="展開した部署をすべて外し、導入済み3部署だけに戻します">↺ リセット</button>
           <button className="btn ghost" onClick={() => setShowSettings(true)}>前提条件・料金</button>
         </div>
       </header>
@@ -111,7 +120,7 @@ export default function App() {
         <Kpi label="ROI" n={t.roi ?? 0} f={n => (ready ? fmtPct(n) : '—')} />
       </section>
 
-      <main className="content" key={tab}>
+      <main className="content" key={`${tab}-${resetN}`}>
         {tab === 'matrix' && <MatrixView active={active} onToggle={togglePair} onNext={() => setTab('map')} />}
         {tab === 'map' && (
           <MapView active={active} flash={flash} narration={narration} settings={settings} overrides={overrides}
