@@ -27,7 +27,7 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides 
   const adoptedPairs = allPairs.filter(p => p.wave === 0);
   const current = useMemo(() => totals(presetKeys(0), settings, overrides), [settings, overrides]);
   const selected = useMemo(() => totals(active, settings, overrides), [active, settings, overrides]);
-  const scenarios = useMemo(() => waves.map(w => ({ id: `w${w.id}`, name: w.id === 0 ? '現状' : w.id === 3 ? '全社展開' : `〜${w.name}`, t: totals(presetKeys(w.id), settings, overrides) })), [settings, overrides]);
+  const scenarios = useMemo(() => waves.map(w => ({ id: `w${w.id}`, name: w.id === 0 ? '現状' : w.id === 3 ? `〜${w.name} 全社` : `〜${w.name}`, t: totals(presetKeys(w.id), settings, overrides) })), [settings, overrides]);
   const unitJpy = acuJpy(settings);
 
   return (

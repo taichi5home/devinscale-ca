@@ -57,7 +57,7 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
     const adopted = Object.values(d.uses).some(f => f?.fit === 'adopted');
     const on = keys.some(k => active.has(k));
     const fl = keys.some(k => flash.has(k));
-    return { cls: `${adopted ? 'adopted' : on ? 'deployed' : 'cand'}${fl ? ' flash' : ''}`, label: adopted ? '導入済み' : on ? '展開中' : `W${d.wave}` };
+    return { cls: `${adopted ? 'adopted' : on ? 'deployed' : 'cand'}${fl ? ' flash' : ''}`, label: adopted ? '導入済み' : on ? '展開中' : `S${d.wave}` };
   };
 
   return (
@@ -65,16 +65,21 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
       <div className="view-head">
         <div>
           <h2>グループ全体に、Devinを広げていく</h2>
-          <p className="lead">組織マップ（公開情報）上で展開します。Waveを押すか「自動で全社展開」を押すと、上部の効果額と費用がその場で変わります。</p>
+          <p className="lead">組織マップ（公開情報）上で展開します。STEPを押すか「自動で全社展開」を押すと、上部の効果額と費用がその場で変わります。</p>
         </div>
         <button className="btn primary" onClick={onNext}>投資対効果へ →</button>
       </div>
 
-      <div className="wave-bar">
-        {waves.map(w => (
-          <button key={w.id} className={`wave ${currentWave >= w.id ? 'done' : ''} ${currentWave === w.id ? 'cur' : ''}`} onClick={() => applyWave(w.id)}>
-            <span className="wave-n">{w.name}{w.id > 0 && <small>{w.start}か月目〜</small>}</span>
-            <b>{w.label}</b>
+      <div className="stairs">
+        <button className={`now ${currentWave === 0 ? 'cur' : ''}`} onClick={() => applyWave(0)}>
+          <small>現状 · {waves[0].period}</small><b>導入済み3部署</b>
+        </button>
+        {waves.slice(1).map(w => (
+          <button key={w.id} className={`stair st${w.id} ${currentWave >= w.id ? 'done' : ''} ${currentWave === w.id ? 'cur' : ''}`} onClick={() => applyWave(w.id)}>
+            <span className="stair-n">{w.name}｜{w.label}（{w.period}）</span>
+            <b className="stair-t">{w.title}</b>
+            <ul>{w.items.map(i => <li key={i}>{i}</li>)}</ul>
+            {w.base && <span className="stair-base">{w.base}</span>}
           </button>
         ))}
         <div className="wave-actions">
@@ -84,6 +89,7 @@ export function MapView({ active, flash, narration, settings, overrides, onToggl
           <button className="btn ghost" onClick={stepNext} disabled={done}>次の1件 ›</button>
         </div>
       </div>
+      <p className="fde">最初の1テーマで効果を確かめつつ、STEP 2・3まで見据えた全体像を先に合意。各段階にはFDEが伴走します。</p>
 
       <div className="coverage">
         <div className="cov-text"><b>{litDepts}</b> / {departments.length} 部署で稼働<span>（{allPairs.filter(p => active.has(p.key)).length} / {allPairs.length} ユースケース）</span></div>

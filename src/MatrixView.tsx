@@ -56,7 +56,7 @@ export function MatrixView({ active, onToggle, onNext }: { active: Set<string>; 
                       <tr key={d.id}>
                         <th className="sticky-col dept-cell">
                           <b>{d.name}</b>
-                          <span className={`tag ${adopted ? 'green' : 'gray'}`}>{adopted ? '導入済み' : `Wave ${d.wave}`}</span>
+                          <span className={`tag ${adopted ? 'green' : 'gray'}`}>{adopted ? '導入済み' : `STEP ${d.wave}`}</span>
                         </th>
                         {useCases.map(u => {
                           const f = d.uses[u.id];

@@ -1,4 +1,4 @@
-export type UseCaseId = 'alert' | 'spec' | 'analysis' | 'review' | 'migration' | 'e2e' | 'ci';
+export type UseCaseId = 'alert' | 'spec' | 'analysis' | 'review' | 'security' | 'migration' | 'e2e' | 'ci';
 export type Fit = 'adopted' | 'high' | 'mid';
 export type DomainId = 'hq' | 'media' | 'ad' | 'game' | 'other';
 
@@ -22,14 +22,14 @@ export interface UseCase {
   ref: Metrics;
 }
 
-export interface Fitting { fit: Fit; reason: string; source?: string; metrics?: Metrics }
+export interface Fitting { fit: Fit; reason: string; source?: string; metrics?: Metrics; step?: 1 | 2 | 3 }
 
 export interface Department {
   id: string;
   name: string;
   company: string;
   domain: DomainId;
-  wave: 0 | 1 | 2 | 3;
+  wave: 2 | 3; // 展開候補が入るSTEP
   scale: number;
   summary: string;
   uses: Partial<Record<UseCaseId, Fitting>>;
@@ -71,12 +71,12 @@ export const domains: { id: DomainId; name: string; desc: string }[] = [
 
 export const useCases: UseCase[] = [
   {
-    id: 'alert', name: 'アラート一次調査', short: 'SRE一次切り分け', proven: true, origin: 'WinTicket',
+    id: 'alert', name: '障害の一次調査', short: 'Automations・Oncall', proven: true, origin: 'WinTicket',
     desc: 'アラート発生時にログ・メトリクスを調べ、原因候補と次の確認手順を返す。対応の判断は人が行う。',
     unit: 'アラート', ref: { volume: 40, hours: 1.5, reduction: 50, acu: 3 },
   },
   {
-    id: 'spec', name: '仕様書の共同作成', short: '仕様書36件中33件', proven: true, origin: 'WinTicket',
+    id: 'spec', name: '設計資料・仕様書', short: 'DeepWiki・仕様書36件中33件', proven: true, origin: 'WinTicket',
     desc: '既存コードと要件から仕様書の下書きを作り、レビューで仕上げる。WINTICKETは2か月で36件中33件を共同作成。',
     unit: '仕様書', ref: { volume: 16, hours: 6, reduction: 30, acu: 4 },
   },
@@ -86,17 +86,22 @@ export const useCases: UseCase[] = [
     unit: '依頼', ref: { volume: 60, hours: 1, reduction: 60, acu: 1.5 },
   },
   {
-    id: 'review', name: 'PRレビュー・修正案', short: 'GitHub Actions連携', proven: true, origin: 'AIオペレーション室／SGEマンガ事業部',
+    id: 'review', name: 'レビューの一次対応', short: 'Devin Review', proven: true, origin: 'AIオペレーション室／SGEマンガ事業部',
     desc: 'PRごとにレビューコメントと修正案を下書きする。採否とマージは人が判断する。',
     unit: 'PR', ref: { volume: 150, hours: 0.5, reduction: 30, acu: 1 },
   },
   {
-    id: 'migration', name: '移行の新旧差分・回帰テスト', short: '移行時の差分調査', proven: false, origin: '提案（タップル・Ameba想定）',
+    id: 'security', name: '脆弱性の修正', short: 'Devin Security', proven: false, origin: '提案（STEP 1で3部署に追加）',
+    desc: '依存ライブラリやコードの脆弱性を検出し、修正PRを下書きする。マージは人が判断する。',
+    unit: '脆弱性', ref: { volume: 20, hours: 3, reduction: 50, acu: 3 },
+  },
+  {
+    id: 'migration', name: '移行と刷新', short: '新旧差分の調査', proven: false, origin: '提案（タップル・Ameba想定）',
     desc: '仕様とテストから新旧の挙動差を列挙し、差分表と不足している回帰テストのPRを下書きする。',
     unit: 'API・画面', ref: { volume: 12, hours: 6, reduction: 40, acu: 6 },
   },
   {
-    id: 'e2e', name: 'E2Eテスト失敗の一次調査', short: '失敗原因の切り分け', proven: false, origin: '提案（MG-DX想定）',
+    id: 'e2e', name: 'テストの追加と回帰テスト', short: 'E2E失敗の切り分け', proven: false, origin: '提案（MG-DX想定）',
     desc: '匿名化した失敗ログ・テスト定義・直近差分を突き合わせ、原因候補と根拠をチケットに下書きする。',
     unit: '失敗', ref: { volume: 40, hours: 1.2, reduction: 45, acu: 2 },
   },
@@ -117,13 +122,15 @@ export const departments: Department[] = [
       spec: { fit: 'adopted', reason: '2025年12月〜2026年1月の仕様書36件中33件をDevinと共同作成（公開事例）。', source: 'winticket', metrics: { volume: 16, hours: 6, reduction: 30, acu: 4 } },
       analysis: { fit: 'adopted', reason: 'Slackからの分析依頼でSQL生成・実行（公開事例）。', source: 'winticket', metrics: { volume: 60, hours: 1, reduction: 60, acu: 1.5 } },
       review: { fit: 'high', reason: '合同勉強会でPRレビュー事例を共有済み。既存のDevin運用に追加しやすい。', source: 'manga' },
+      security: { fit: 'high', step: 1, reason: '既存のDevin運用に脆弱性修正を加え、3部署の型として数字で確かめる。', source: 'investment' },
     },
   },
   {
-    id: 'ai-ops', name: 'AIオペレーション室', company: '株式会社サイバーエージェント', domain: 'hq', wave: 2, scale: 1,
+    id: 'ai-ops', name: 'AIオペレーション室', company: '株式会社サイバーエージェント', domain: 'hq', wave: 3, scale: 1,
     summary: '全社の生成AI活用を推進。DevinとGitHub ActionsでPRレビュー・修正案を自動化。',
     uses: {
       review: { fit: 'adopted', reason: 'DevinとGitHub ActionsでPRレビューと修正案作成を自動化（公開事例）。', source: 'review', metrics: { volume: 200, hours: 0.5, reduction: 30, acu: 1 } },
+      security: { fit: 'high', step: 1, reason: 'GitHub Actions連携の延長で、脆弱性の修正PRまで任せられる。', source: 'review' },
       ci: { fit: 'high', reason: 'GitHub Actions連携の延長で、CI失敗の要約・修正案まで広げやすい。', source: 'review' },
     },
   },
@@ -132,12 +139,13 @@ export const departments: Department[] = [
     summary: 'DevinによるPRレビューをチームの開発フローに組み込み、合同勉強会で紹介。',
     uses: {
       review: { fit: 'adopted', reason: 'DevinによるPRレビューを開発フローに組み込み（公開事例）。', source: 'manga', metrics: { volume: 120, hours: 0.5, reduction: 30, acu: 1 } },
-      spec: { fit: 'mid', reason: 'WinTicketの仕様書共同作成の型を、レビュー運用と合わせて試せる。', source: 'winticket' },
+      security: { fit: 'high', step: 1, reason: 'レビュー運用に脆弱性修正を加え、3部署の型として数字で確かめる。', source: 'manga' },
+      spec: { fit: 'mid', step: 2, reason: 'WinTicketの仕様書共同作成の型を、DeepWikiと合わせて試せる。', source: 'winticket' },
     },
   },
-  // ---- Wave 1：先行試行 ----
+  // ---- STEP 2：周辺の部署へ ----
   {
-    id: 'tapple', name: 'タップル 技術本部', company: '株式会社タップル', domain: 'media', wave: 1, scale: 1,
+    id: 'tapple', name: 'タップル 技術本部', company: '株式会社タップル', domain: 'media', wave: 2, scale: 1,
     summary: 'マイクロサービス移行で新旧の二重管理を公開。Devin合同勉強会の共催実績あり。',
     uses: {
       migration: { fit: 'high', reason: '新旧コードの二重管理を伴う移行を公開。新旧比較は成果を検証しやすい。', source: 'tapple' },
@@ -146,16 +154,16 @@ export const departments: Department[] = [
     },
   },
   {
-    id: 'mgdx', name: 'MG-DX', company: '株式会社MG-DX', domain: 'ad', wave: 1, scale: 0.6,
+    id: 'mgdx', name: 'MG-DX', company: '株式会社MG-DX', domain: 'ad', wave: 2, scale: 0.6,
     summary: '薬局・医療機関向けDX。mablで回帰テストを自動化し、失敗の切り分けを課題として紹介。',
     uses: {
       e2e: { fit: 'high', reason: 'mablで自動化後も、失敗が不具合か環境起因かの切り分けに時間がかかると公開。', source: 'mgdx' },
       review: { fit: 'mid', reason: '少人数のQA体制で、レビュー下書きによる負荷分散が見込める。', source: 'mgdx' },
     },
   },
-  // ---- Wave 2：条件付き拡大 ----
+  // ---- STEP 3：全社で自走 ----
   {
-    id: 'sge-core', name: 'SGEコア技術本部', company: '株式会社サイバーエージェント（SGE）', domain: 'game', wave: 2, scale: 1.2,
+    id: 'sge-core', name: 'SGEコア技術本部', company: '株式会社サイバーエージェント（SGE）', domain: 'game', wave: 3, scale: 1.2,
     summary: 'ゲーム各社を横断する技術支援組織。Unity共通基盤やOCTOのビルド時間が課題。',
     uses: {
       ci: { fit: 'high', reason: 'Unity共通基盤・アセット管理基盤OCTOにメモリやビルド時間の課題を公開。', source: 'core' },
@@ -170,12 +178,13 @@ export const departments: Department[] = [
       review: { fit: 'high', reason: '移行でチーム・AIによるレビューを実施済み。', source: 'ameba' },
     },
   },
-  // ---- Wave 3：全社展開 ----
+  
   {
     id: 'abema', name: 'AbemaTV', company: '株式会社AbemaTV', domain: 'media', wave: 3, scale: 2,
     summary: '大規模配信基盤。CIガードレールで約半年に300〜400件を検出・ブロック。',
     uses: {
       alert: { fit: 'high', reason: '大規模配信での障害対応。一次調査の初動短縮が効く。', source: 'abemaIncident' },
+      security: { fit: 'mid', reason: 'Red Teamingと脆弱性対応を全社標準として適用する。', source: 'abemaCi' },
       ci: { fit: 'mid', reason: 'CIガードレールの検出（約半年で300〜400件）の修正・除外理由の下書き。', source: 'abemaCi' },
       review: { fit: 'mid', reason: '本番から切り離せる対象を決めてからレビューを試す。', source: 'abemaCi' },
     },
@@ -202,6 +211,7 @@ export const departments: Department[] = [
       review: { fit: 'high', reason: '開発人員の採用強化を公表。レビュー下書きで既存メンバーの負荷を下げる。', source: 'adPlatform' },
       analysis: { fit: 'mid', reason: '多数の広告アカウントのデータ収集・分析で依頼対応を自動化できる。', source: 'adPlatform' },
       alert: { fit: 'mid', reason: 'Dynalystなど低レイテンシー配信基盤の一次調査。', source: 'adPlatform' },
+      security: { fit: 'mid', reason: '広告AIプロダクトの脆弱性対応を全社標準として適用する。', source: 'adPlatform' },
     },
   },
   {
@@ -245,21 +255,20 @@ export const departments: Department[] = [
   },
 ];
 
-export const waves = [
-  { id: 0, name: '現状', label: '導入済み3部署', desc: '公開事例のあるWinTicket・AIオペレーション室・SGEマンガ事業部', start: 0 },
-  { id: 1, name: 'Wave 1', label: '先行試行', desc: 'タップル（移行差分）とMG-DX（E2E失敗調査）で4週間の試行', start: 1 },
-  { id: 2, name: 'Wave 2', label: '条件付き拡大', desc: 'SGEコア技術本部・Amebaと、導入済み部署の追加ユースケース', start: 4 },
-  { id: 3, name: 'Wave 3', label: '全社展開', desc: '公開情報から適合が見込める全部署・全ユースケース', start: 7 },
-] as const;
-
+export interface Step { id: number; name: string; label: string; period: string; title: string; items: string[]; base: string; start: number }
+export const waves: Step[] = [
+  { id: 0, name: '現状', label: '導入済み3部署', period: '2026年', title: '公開事例のある3部署', items: ['WinTicket', 'AIオペレーション室', 'SGEマンガ事業部'], base: '', start: 0 },
+  { id: 1, name: 'STEP 1', label: '検証', period: '2027年1〜3月', title: '3部署の型を、数字で確かめる', items: ['レビューの一次対応（Devin Review）', '障害の一次調査（Automations・Oncall）', '脆弱性の修正（Devin Security）'], base: '', start: 1 },
+  { id: 2, name: 'STEP 2', label: '周辺の部署へ', period: '2027年度', title: '大関の型を、隣の部署と工程へ', items: ['移行と刷新（Amebaブログ・タップル）', 'テストの追加と回帰テスト（MG-DX）', '設計資料・仕様書（DeepWiki）'], base: 'STEP 1の成果とSkills・Memoryをそのまま使い、立ち上げを速くする', start: 4 },
+  { id: 3, name: 'STEP 3', label: '全社で自走する開発', period: '2028年', title: '人ではなく、アラートやCIが起点に', items: ['新機能・社内ツール開発の並列化', 'Red Teamingと脆弱性対応の全社標準', '運用・保守の常時自動化（Oncall）', '外注費の見直しと内製化'], base: '全社共通の基盤：SSO・監査・専用VM・AGENTS.md。たまったSkills・Memoryが組織の資産として効き続ける', start: 13 },
+];
 export const pairKey = (d: string, u: UseCaseId) => `${d}:${u}`;
 
 export function pairWave(d: Department, u: UseCaseId): number {
   const f = d.uses[u];
   if (!f) return 99;
   if (f.fit === 'adopted') return 0;
-  if (f.fit === 'mid') return 3;
-  return d.wave;
+  return f.step ?? d.wave;
 }
 
 export const allPairs = departments.flatMap(d =>
