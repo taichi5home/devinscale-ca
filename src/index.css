@@ -181,6 +181,12 @@ button.kpi:hover { border-color: var(--border-2); }
 .stair.cur li:nth-child(2) { animation-delay: .08s; }
 .stair.cur li:nth-child(3) { animation-delay: .16s; }
 .stair.cur li:nth-child(4) { animation-delay: .24s; }
+.stair-roi { position: absolute; top: 10px; right: 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.stair-roi b { font-size: 17px; color: var(--green); margin-left: 3px; font-variant-numeric: tabular-nums; }
+.now .stair-roi { position: static; margin-top: 4px; }
+.stair .stair-n { padding-right: 96px; }
+.stair.st3 .stair-roi b { font-size: 22px; text-shadow: 0 0 12px #34d39988; }
+.fde span { display: block; font-weight: 500; font-size: 12px; color: var(--text-muted); }
 .fde { margin: 0 0 12px; padding: 8px 14px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 700; text-align: center; color: #c6d1e6; }
 .wave-actions { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
 

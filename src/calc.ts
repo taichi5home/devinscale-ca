@@ -6,6 +6,8 @@ export interface Settings {
   usdJpy: number;
   fixedMonthlyJpy: number | null;
   overheadHours: number;
+  learnAcuPct: number;
+  learnReductionPts: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -14,6 +16,8 @@ export const DEFAULT_SETTINGS: Settings = {
   usdJpy: 161,
   fixedMonthlyJpy: null,
   overheadHours: 8,
+  learnAcuPct: 10,
+  learnReductionPts: 2,
 };
 
 export interface Overrides {
@@ -53,6 +57,7 @@ export interface Totals {
   costJpy: number | null;
   netJpy: number | null;
   roi: number | null;
+  level: number;
 }
 
 function costOf(acu: number, s: Settings): number | null {
@@ -64,11 +69,14 @@ export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (
   let saved = 0, acu = 0, tasks = 0;
   const depts = new Set<string>();
   let pairs = 0;
+  const level = stepLevel(active);
+  const acuMul = Math.pow(1 - (s.learnAcuPct ?? 0) / 100, level);
   for (const p of allPairs) {
     if (!active.has(p.key)) continue;
     const f = factor(p.key, p.wave);
     if (f <= 0) continue;
-    const m = pairMonthly(metricsFor(p.dept, p.uc, o));
+    const base = metricsFor(p.dept, p.uc, o);
+    const m = pairMonthly({ ...base, reduction: Math.min(90, base.reduction + (s.learnReductionPts ?? 0) * level), acu: base.acu * acuMul });
     saved += m.saved * f;
     acu += m.acu * f;
     tasks += m.tasks * f;
@@ -81,7 +89,13 @@ export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (
   const costJpy = costOf(acu, s);
   const netJpy = costJpy === null ? null : effectJpy - costJpy;
   const roi = costJpy && netJpy !== null ? netJpy / costJpy : null;
-  return { depts: depts.size, pairs, tasks, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi };
+  return { depts: depts.size, pairs, tasks, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi, level };
+}
+
+export function stepLevel(active: Set<string>): number {
+  let lv = 0;
+  for (const p of allPairs) if (active.has(p.key) && p.wave > lv) lv = p.wave;
+  return lv;
 }
 
 export const rampFactor = (month: number, wave: number) => {

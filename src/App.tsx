@@ -8,7 +8,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { SourcesFooter } from './SourcesFooter';
 import { useAnimated } from './useAnimated';
 
-const STORE = 'devinscale-ca-v3';
+const STORE = 'devinscale-ca-v4';
 const SESSION_URL = 'https://app.devin.ai/sessions/fa92d75a93a04be69f76a5a44ef2f575';
 
 interface Stored { active: string[]; settings: Settings; overrides: Overrides }

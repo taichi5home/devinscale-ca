@@ -70,7 +70,7 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides 
       </section>
 
       <section className="card">
-        <div className="card-head"><h3><span className="sec-n">2</span>全社展開のコスト試算</h3></div>
+        <div className="card-head"><h3><span className="sec-n">2</span>全社展開のコスト試算</h3><span className="muted">STEPごとに 1件あたりACU −{settings.learnAcuPct}%・削減率 +{settings.learnReductionPts}pt（Skills・Memoryの蓄積）</span></div>
         <div className="scen-grid">
           {scenarios.map((s, i) => (
             <div key={s.id} className={`scen ${i === scenarios.length - 1 ? 'final' : ''}`} style={{ animationDelay: `${i * 90}ms` }}>

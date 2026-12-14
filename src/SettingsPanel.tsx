@@ -39,6 +39,11 @@ export function SettingsPanel({ settings, onChange, onClose, onReset }: { settin
           <NumField label="エンジニアの時間単価" unit="円 / 時間" value={settings.hourlyJpy} onChange={v => set('hourlyJpy', v ?? 0)} hint="人件費＋間接費の仮置き" />
           <NumField label="レビュー・運用の追加工数" unit="時間 / 部署・月" value={settings.overheadHours} onChange={v => set('overheadHours', v ?? 0)} hint="削減時間から差し引く" />
         </div>
+        <h3>Skills・Memoryの蓄積効果（STEPを1つ進むごと）</h3>
+        <div className="fields">
+          <NumField label="1件あたりACUの削減" unit="% / STEP" value={settings.learnAcuPct} onChange={v => set('learnAcuPct', v ?? 0)} hint="たまったSkills・Memoryで試行錯誤が減る" />
+          <NumField label="削減率の上乗せ" unit="pt / STEP" value={settings.learnReductionPts} onChange={v => set('learnReductionPts', v ?? 0)} hint="型が整い、任せられる範囲が広がる" />
+        </div>
         <div className="modal-foot">
           <button className="btn ghost" onClick={() => { if (confirm('入力値と展開状態を初期値に戻します。よろしいですか？')) onReset(); }}>すべて初期値に戻す</button>
           <button className="btn primary" onClick={onClose}>反映して閉じる</button>
