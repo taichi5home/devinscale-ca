@@ -8,7 +8,7 @@ export function useAnimated(target: number, ms = 700) {
     const a = from.current;
     let raf = 0;
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / ms);
+      const p = Math.min(1, Math.max(0, (now - start) / ms));
       const e = 1 - Math.pow(1 - p, 3);
       const x = a + (target - a) * e;
       setV(x);
