@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ImpactLadder } from './ImpactLadder';
 import { allPairs, departments, useCases, waves, type Metrics, type UseCaseId } from './data';
 import { fmtNum, fmtPct, fmtYen, metricsFor, monthlySeries, pairMonthly, presetKeys, pricingReady, totals, ucById, type Overrides, type Settings, type Totals } from './calc';
 
@@ -33,6 +34,7 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides,
     { id: 'sel', name: '現在の選択', label: '展開シミュレーションの状態', keys: active, wave: -1 },
   ].map(s => ({ ...s, t: totals(s.keys, settings, overrides) })), [active, settings, overrides]);
 
+  const selected = useMemo(() => totals(active, settings, overrides), [active, settings, overrides]);
   const series = useMemo(() => monthlySeries(active, settings, overrides), [active, settings, overrides]);
 
   return (
@@ -50,6 +52,8 @@ export function RoiView({ active, settings, overrides, setAdopted, setOverrides,
           <button className="btn primary small" onClick={openSettings}>料金を入力する</button>
         </div>
       )}
+
+      <ImpactLadder t={selected} settings={settings} openSettings={openSettings} />
 
       <section className="card">
         <div className="card-head">

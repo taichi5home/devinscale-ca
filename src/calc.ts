@@ -35,7 +35,7 @@ export function metricsFor(d: Department, u: UseCaseId, o: Overrides): Metrics {
 
 export function pairMonthly(m: Metrics) {
   const saved = (m.volume * m.hours * m.reduction) / 100;
-  return { saved, acu: m.volume * m.acu };
+  return { saved, acu: m.volume * m.acu, tasks: m.volume };
 }
 
 export const pricingReady = (s: Settings) =>
@@ -44,6 +44,7 @@ export const pricingReady = (s: Settings) =>
 export interface Totals {
   depts: number;
   pairs: number;
+  tasks: number;
   savedHours: number;
   overheadHours: number;
   netHours: number;
@@ -60,7 +61,7 @@ function costOf(acu: number, depts: number, s: Settings): number | null {
 }
 
 export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (key: string, wave: number) => number = () => 1): Totals {
-  let saved = 0, acu = 0;
+  let saved = 0, acu = 0, tasks = 0;
   const depts = new Set<string>();
   let pairs = 0;
   for (const p of allPairs) {
@@ -70,6 +71,7 @@ export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (
     const m = pairMonthly(metricsFor(p.dept, p.uc, o));
     saved += m.saved * f;
     acu += m.acu * f;
+    tasks += m.tasks * f;
     depts.add(p.dept.id);
     pairs++;
   }
@@ -79,7 +81,7 @@ export function totals(active: Set<string>, s: Settings, o: Overrides, factor: (
   const costJpy = costOf(acu, depts.size, s);
   const netJpy = costJpy === null ? null : effectJpy - costJpy;
   const roi = costJpy && netJpy !== null ? netJpy / costJpy : null;
-  return { depts: depts.size, pairs, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi };
+  return { depts: depts.size, pairs, tasks, savedHours: saved, overheadHours, netHours, effectJpy, acu, costJpy, netJpy, roi };
 }
 
 export const rampFactor = (month: number, wave: number) => {

@@ -270,3 +270,39 @@ details[open] summary h3::after { content: '－'; }
   .step-txt small { display: none; }
   .kpi-value { font-size: 20px; }
 }
+
+.impact .small-lead { margin: 4px 0 0; font-size: 13px; }
+.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; margin-top: 12px; }
+.lstep { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.lstep h4 { margin: 0; font-size: 18px; }
+.lstep p { margin: 0 0 6px; font-size: 13px; color: var(--text-muted); }
+.lstep-n { font-size: 12px; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+.lstep-v { font-size: 13px; color: var(--text-muted); }
+.lstep-v b { font-size: 20px; color: var(--text); margin-right: 2px; font-variant-numeric: tabular-nums; }
+.lstep-v.big b { font-size: 26px; color: var(--accent); }
+.lstep-k { margin-top: auto; padding-top: 10px; font-size: 11.5px; color: var(--text-muted); border-top: 1px dashed var(--border); }
+.lstep.s1 { min-height: 220px; opacity: .8; }
+.lstep.s2 { min-height: 270px; opacity: .9; }
+.lstep.s3 { min-height: 320px; border-color: #9fb3d1; }
+.lstep.s4 { min-height: 380px; border: 2px solid var(--accent); background: var(--accent-wash); }
+.pl { font-size: 12.5px; margin-top: 6px; }
+.pl-h { font-weight: 700; font-size: 12px; letter-spacing: .04em; margin-top: 6px; }
+.pl ul { margin: 2px 0 0; padding-left: 18px; }
+.guarantee { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; margin-top: 14px; background: #1b1b1b; color: #fff; border-radius: var(--radius); padding: 16px 22px; }
+.g-amt { font-size: 40px; font-weight: 800; letter-spacing: -.02em; }
+.g-title { font-size: 16px; font-weight: 700; }
+.g-sub { font-size: 12.5px; color: #c9c9c9; }
+.g-check { min-width: 240px; font-size: 13px; }
+.g-row { display: flex; justify-content: space-between; gap: 12px; color: #d6d6d6; }
+.g-row b { color: #fff; font-variant-numeric: tabular-nums; }
+.g-res { margin-top: 6px; padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 12.5px; }
+.g-res.over { background: #1f5f43; }
+.g-res.under { background: #8b5410; }
+@media (max-width: 1180px) {
+  .ladder { grid-template-columns: repeat(2, 1fr); }
+  .lstep.s1, .lstep.s2, .lstep.s3, .lstep.s4 { min-height: 0; }
+}
+@media (max-width: 720px) {
+  .ladder { grid-template-columns: 1fr; }
+  .guarantee { grid-template-columns: 1fr; gap: 10px; }
+}
